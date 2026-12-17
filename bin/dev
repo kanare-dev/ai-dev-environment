@@ -28,6 +28,7 @@ usage() {
 使い方:
   dev [DIR]                  DIR（省略時はカレント）の開発環境を起動・再接続
   dev --layout NAME [DIR]    レイアウトを指定して起動（新規作成時のみ有効）
+  dev --agent NAME [DIR]     claude（既定）か codex を指定して起動（新規作成時のみ有効）
   dev ls                     dev セッションの一覧
   dev attach NAME            セッションに接続（切り替え）
   dev stop [-y] NAME         セッションを終了
@@ -36,6 +37,7 @@ usage() {
   dev version
   dev help
 
+エージェントの既定は環境変数 DEV_AGENT でも指定できる。
 NAME はセッション名、または重複がなければディレクトリ名。
 ls などコマンドと同じ名前のディレクトリは dev ./ls のように指定する。
 USAGE
@@ -60,11 +62,20 @@ terminal_size() {
 }
 
 cmd_open() {
-  local layout="$1" target="$2" root name size rows cols layout_file
+  local layout="$1" target="$2" agent="$3" root name size rows cols layout_file current
   require_tmux
+  case ${agent:-${DEV_AGENT:-claude}} in
+    claude | codex) ;;
+    *) die "エージェントは claude か codex を指定してください: ${agent:-$DEV_AGENT}" ;;
+  esac
   root=$(project_root "$target")
   name=$(session_for_root "$root")
   if [ -n "$name" ]; then
+    current=$(dtmux show-option -qv -t "=$name:" @dev_agent)
+    if [ -n "$agent" ] && [ "$agent" != "$current" ]; then
+      printf 'dev: 既存のセッション（%s）に接続します。%s にするには dev stop %s で作り直してください。\n' \
+        "${current:-claude}" "$agent" "$name" >&2
+    fi
     goto_session "$name"
     return
   fi
@@ -74,6 +85,7 @@ cmd_open() {
   esac
   layout_file="$DEV_HOME/layouts/$layout.sh"
   [ -f "$layout_file" ] || die "レイアウトがありません: $layout（dev layout list）"
+  export DEV_AGENT="${agent:-${DEV_AGENT:-claude}}"
   # shellcheck source=layouts/default.sh
   . "$layout_file"
 
@@ -87,6 +99,7 @@ cmd_open() {
   fi
   dtmux set-option -t "=$name:" @dev_root "$root"
   dtmux set-option -t "=$name:" @dev_project "${root##*/}"
+  dtmux set-option -t "=$name:" @dev_agent "$DEV_AGENT"
   goto_session "$name"
 }
 
@@ -147,13 +160,25 @@ cmd_layout() {
 }
 
 main() {
-  local layout=default
-  if [ "${1:-}" = --layout ]; then
-    [ $# -ge 2 ] || die "--layout にはレイアウト名が必要です"
-    layout=$2
+  local layout=default agent="" options=""
+  while :; do
+    case ${1:-} in
+      --layout)
+        [ $# -ge 2 ] || die "--layout にはレイアウト名が必要です"
+        layout=$2
+        ;;
+      --agent)
+        [ $# -ge 2 ] && [ -n "$2" ] || die "--agent にはエージェント名が必要です"
+        agent=$2
+        ;;
+      *) break ;;
+    esac
+    options=1
     shift 2
+  done
+  if [ -n "$options" ]; then
     [ $# -le 1 ] || die "引数が多すぎます（dev help）"
-    cmd_open "$layout" "${1:-.}"
+    cmd_open "$layout" "${1:-.}" "$agent"
     return
   fi
 
@@ -168,7 +193,7 @@ main() {
     -*) die "不明なオプションです: $1（dev help）" ;;
     *)
       [ $# -le 1 ] || die "引数が多すぎます（dev help）"
-      cmd_open "$layout" "${1:-.}"
+      cmd_open "$layout" "${1:-.}" ""
       ;;
   esac
 }

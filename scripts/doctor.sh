@@ -22,7 +22,7 @@ if command -v tmux >/dev/null 2>&1; then
 fi
 
 echo "補助ツール:"
-for cmd in delta fzf rg fd bat eza zoxide starship gh jq yq lazydocker k9s; do
+for cmd in codex delta fzf rg fd bat eza zoxide starship gh jq yq lazydocker k9s; do
   if command -v "$cmd" >/dev/null 2>&1; then ok "$cmd"; else warn "$cmd がありません（任意）"; fi
 done
 

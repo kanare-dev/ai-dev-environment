@@ -16,7 +16,7 @@ test_bash=${DEV_TEST_BASH:-bash}
 
 mkdir -p "$tmp/home" "$tmp/stub"
 # 実際の Claude Code や TUI を起動しないためのスタブ
-for cmd in claude broot lazygit nvim; do
+for cmd in claude codex broot lazygit nvim; do
   printf '#!/bin/sh\nexec sleep 600\n' >"$tmp/stub/$cmd"
   chmod +x "$tmp/stub/$cmd"
 done
@@ -69,12 +69,12 @@ git -C "$repo2" init -q
 s1=$(dev "$repo1")
 check "新規起動: 4ペイン" eq "$(t list-panes -s -t "=$s1" | wc -l | tr -d ' ')" 4
 check "全ペインがプロジェクトルート" eq "$(t list-panes -s -t "=$s1" -F '#{pane_current_path}' | sort -u)" "$repo1"
-check "役割が揃っている" eq "$(t list-panes -s -t "=$s1" -F '#{@dev_role}' | tr '\n' ' ')" "tree claude git shell "
-check "Claude ペインにフォーカス" eq "$(t display-message -p -t "=$s1:" '#{@dev_role}')" claude
+check "役割が揃っている" eq "$(t list-panes -s -t "=$s1" -F '#{@dev_role}' | tr '\n' ' ')" "tree agent git shell "
+check "エージェントのペインにフォーカス" eq "$(t display-message -p -t "=$s1:" '#{@dev_role}')" agent
 widths=$(t list-panes -t "=$s1:" -F '#{@dev_role} #{pane_width}')
 check "幅の比率 約20/55/25" awk -v W=200 '
   $1=="tree"   { if ($2<W*0.18 || $2>W*0.22) bad=1 }
-  $1=="claude" { if ($2<W*0.52 || $2>W*0.58) bad=1 }
+  $1=="agent"  { if ($2<W*0.52 || $2>W*0.58) bad=1 }
   $1=="git"    { if ($2<W*0.22 || $2>W*0.28) bad=1 }
   END { exit bad }' <<<"$widths"
 
@@ -108,6 +108,16 @@ check "非対話の stop は -y なしで中止" bash -c '! "$0" "$1" stop "$2" 
 check "中止後もセッションは残る" t has-session -t "=$s4"
 dev stop -y "$s4" >/dev/null
 check "stop -y で終了" bash -c '! "$0" -L "$1" has-session -t "=$2"' "$tmux_bin" "$sock" "$s4"
+
+# エージェントの選択
+mkdir -p "$tmp/cx" "$tmp/cx2"
+c1=$(dev --agent codex "$tmp/cx")
+check "--agent codex で codex を選ぶ" eq "$(opt "$c1" @dev_agent) $(t show-environment -t "=$c1" DEV_AGENT)" "codex DEV_AGENT=codex"
+check "既定は claude" eq "$(opt "$s1" @dev_agent)" claude
+c2=$(DEV_AGENT=codex dev "$tmp/cx2")
+check "DEV_AGENT でも指定できる" eq "$(opt "$c2" @dev_agent)" codex
+check "既存セッションは作り直さない" eq "$(dev --agent codex "$repo1" 2>/dev/null)" "$s1"
+check "不明なエージェントは失敗" bash -c '! "$0" "$1" --agent nope "$2"' "$test_bash" "$repo/bin/dev" "$tmp/cx"
 
 # ツリーの表示切り替え
 win=$(t display-message -p -t "=$s1:" '#{window_id}')

@@ -42,8 +42,9 @@ run_git() {
 case $role in
   tree) run_tree ;;
   git) run_git ;;
-  claude)
-    if command -v claude >/dev/null 2>&1; then claude; else missing claude; fi
+  agent)
+    agent=${DEV_AGENT:-claude}
+    if command -v "$agent" >/dev/null 2>&1; then "$agent"; else missing "$agent"; fi
     ;;
   shell) ;;
   *) echo "不明なペインの役割です: $role" ;;

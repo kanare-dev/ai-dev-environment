@@ -8,6 +8,7 @@ new_session() {
   dtmux new-session -d -P -F '#{pane_id}' \
     -s "$1" -c "$(tmux_escape "$2")" -x "$3" -y "$4" \
     -e "DEV_TREE=${DEV_TREE:-broot}" \
+    -e "DEV_AGENT=$DEV_AGENT" \
     "$DEV_HOME/$PANE_SH_NAME" "$5"
 }
 

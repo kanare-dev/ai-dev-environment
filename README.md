@@ -1,6 +1,7 @@
 # ai-dev-environment
 
 Claude Code を中心にした、ターミナルファーストな開発環境（macOS / Apple Silicon）。
+Claude Code の代わりに Codex CLI も選べます。
 `dev` コマンド1つで、プロジェクトごとに独立した tmux セッションを起動・再接続します。
 
 ```
@@ -54,6 +55,7 @@ dev の起動後は、broot の状態を `~/.local/state/ai-dev-environment/` �
 cd ~/repos/my-project
 dev                  # 起動。2回目以降は再接続
 dev ~/repos/other    # 別プロジェクト
+dev --agent codex    # 中央のペインを Codex にする
 dev ls
 dev attach other
 dev stop other       # 確認してから終了

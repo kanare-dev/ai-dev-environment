@@ -6,12 +6,18 @@
 |---|---|
 | `dev [DIR]` | 起動または再接続 |
 | `dev --layout NAME [DIR]` | レイアウト指定（新規作成時のみ） |
+| `dev --agent claude\|codex [DIR]` | エージェント指定（新規作成時のみ）。既定は `DEV_AGENT`、なければ claude |
 | `dev ls` | 一覧 |
 | `dev attach NAME` | 接続・切り替え。NAME はセッション名か、重複のないディレクトリ名 |
 | `dev stop [-y] NAME` | 終了。実行中のプロセスを表示して確認する |
 | `dev layout list` / `dev doctor` / `dev version` | |
 
 別の tmux の中で `dev` を実行すると、そのクライアントは dev サーバーに切り替わります。元のセッションは残るので、離脱後に `tmux attach` で戻れます。
+
+## エージェント
+
+1つのプロジェクトは1セッションです。起動後に切り替えるには、今のエージェントを終了してシェルで `codex` や `claude` を実行するか、`dev stop` してから `dev --agent` で作り直します。
+Codex は別途インストールしてログインしておきます。
 
 ## ファイルツリー
 
