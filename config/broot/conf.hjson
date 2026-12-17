@@ -1,6 +1,8 @@
 # dev のファイルツリー用 broot 設定（ユーザーの ~/.config/broot は使わない）
 # tmux 内では対応状況の問い合わせに応答が無く、broot が起動に失敗するため無効にする
 enable_kitty_keyboard: false
+# マウスは tmux に任せる（クリックはペインの選択だけにする）
+capture_mouse: false
 special_paths: {
   "**/.git": { list: "never", sum: "never" }
   "**/node_modules": { list: "never", sum: "never" }
