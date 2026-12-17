@@ -1,23 +1,23 @@
-# ADR 0001: 専用 tmux サーバーと最小限のインストール
+# ADR 0001: A dedicated tmux server and a minimal install
 
-状態: 採用（2026-12-17）
+Status: accepted (2026-12-17)
 
-## 背景
+## Context
 
-利用者は `~/.tmux.conf`、Ghostty、nvim などを、別の dotfiles リポジトリから symlink で管理している場合がある。
+Users may already manage `~/.tmux.conf`, Ghostty, nvim and so on through symlinks from a separate dotfiles repository.
 
-## 決定
+## Decision
 
-- dev は `tmux -L dev` を使い、ユーザーの tmux 設定を読み込んだ上に差分を足す。
-- ツール設定はリポジトリ内のファイルを起動時の引数で指定し、ホームへ配置しない。
-- リポジトリ外に作るのは `~/.local/bin/dev` の symlink だけ。chezmoi は導入しない。
-- パッケージの管理は利用者の dotfiles などを優先する。このリポジトリの Brewfile は依存の一覧で、`make install BREW=1` を指定した場合だけ使う。アップグレードは行わない。
+- dev uses `tmux -L dev`, loading the user's tmux config and layering its own settings on top.
+- Tool settings are files in this repository, passed as arguments at launch. Nothing is placed in the home directory for them.
+- The only thing created outside the repository is the `~/.local/bin/dev` symlink. chezmoi is not introduced.
+- The user's own package management comes first. This repository's Brewfile lists the dependencies and is used only with `make install BREW=1`. It never upgrades packages.
 
-## 理由と影響
+## Consequences
 
-- 既存のセッションと設定に干渉せず、アンインストールは symlink の削除で済む。
-- 既存の台帳と二重に運用しない。dotfiles が無い Mac でも README の手順で再構築できる。
-- dotfiles で管理している利用者は、依存が増えたら自分の台帳にも反映する。
-- 配置するファイルが1つなので、テンプレート機能を持つ管理ツールは不要。
-- zsh / git / Ghostty の設定は管理対象外。既存の dotfiles に任せる。新しい Mac では見た目や prefix は dotfiles の有無で変わる。
-- 通常の tmux の `tmux ls` に dev のセッションは出ない（`dev ls` を使う）。
+- Existing sessions and settings are not affected, and uninstalling means removing a symlink.
+- No second package ledger to maintain, while a Mac without dotfiles can still be rebuilt from the README.
+- Users with dotfiles should copy new dependencies into their own list.
+- With a single file to place, a manager with templating is unnecessary.
+- zsh, Git and Ghostty settings are out of scope. On a new Mac, the look and the prefix depend on whether dotfiles are present.
+- dev sessions do not appear in a plain `tmux ls`; use `dev ls`.

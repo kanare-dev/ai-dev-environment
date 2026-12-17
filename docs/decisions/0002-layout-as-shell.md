@@ -1,16 +1,16 @@
-# ADR 0002: レイアウトは tmux コマンドを書く bash ファイル
+# ADR 0002: Layouts are bash files that issue tmux commands
 
-状態: 採用（2026-12-17）
+Status: accepted (2026-12-17)
 
-## 比較
+## Options
 
-| 方式 | 利点 | 欠点 |
+| Option | Pros | Cons |
 |---|---|---|
-| tmuxinator | YAML で宣言的 | Ruby 依存。比率指定の分割はレイアウト文字列かコマンドの併記が必要 |
-| tmuxp | YAML / JSON | Python 依存。同上 |
-| bash + tmux | 追加依存なし。`split-window -l %` で比率を直接指定 | 宣言的ではない |
+| tmuxinator | Declarative YAML | Needs Ruby. Proportional splits require a layout string or extra commands |
+| tmuxp | YAML / JSON | Needs Python. Same limitation |
+| bash + tmux | No extra dependency. `split-window -l %` sets proportions directly | Not declarative |
 
-## 決定
+## Decision
 
-`layouts/*.sh` に tmux の分割を書く。独自の設定形式は作らない。
-レイアウトが増えて記述の重複が目立ったら tmuxp を再検討する。
+Write the tmux splits in `layouts/*.sh`. Do not invent a new config format.
+Revisit tmuxp if more layouts lead to noticeable duplication.

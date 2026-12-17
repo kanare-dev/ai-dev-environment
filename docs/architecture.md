@@ -1,31 +1,31 @@
-# アーキテクチャ
+# Architecture
 
 ```
 Ghostty
- └─ tmux -L dev（専用サーバー。config/tmux/dev.conf）
+ └─ tmux -L dev (dedicated server, config/tmux/dev.conf)
      ├─ session app-93a8bf   @dev_root=/path/to/app
-     │   └─ panes: tree / claude / git / shell（@dev_role）
+     │   └─ panes: tree / agent / git / shell (@dev_role)
      └─ session other-1a2b3c
 ```
 
-| 場所 | 役割 |
+| Path | Responsibility |
 |---|---|
-| `bin/dev` | CLI。引数解析とサブコマンド |
-| `lib/common.sh` | ルート判定、命名、セッション解決、接続 |
-| `lib/layout.sh` / `layouts/*.sh` | 分割ヘルパーとレイアウト定義 |
-| `lib/pane.sh` | 役割ごとのツール起動。終了後はシェルに戻る |
-| `lib/toggle-tree.sh` | ツリーの非表示と復元 |
-| `config/` | dev からだけ使うツール設定 |
+| `bin/dev` | CLI: argument parsing and subcommands |
+| `lib/common.sh` | Project root detection, naming, session lookup, attaching |
+| `lib/layout.sh` / `layouts/*.sh` | Split helpers and layout definitions |
+| `lib/pane.sh` | Launches the tool for each role; falls back to a shell when it exits |
+| `lib/toggle-tree.sh` | Hides and restores the file tree |
+| `config/` | Tool settings used only by dev |
 | `scripts/` | install / uninstall / doctor |
 
-## セッション
+## Sessions
 
-- プロジェクトルートは `git rev-parse --show-toplevel`。Git 管理外ならディレクトリ自体。worktree は別ルートなので別セッション。
-- 名前は `<ディレクトリ名>-<パスの SHA-1 先頭6桁>`。同名ディレクトリは衝突しない。
-- 再接続の判定は名前ではなく `@dev_root` の一致。
-- tmux 内からは、dev サーバー内なら `switch-client`、別サーバー内なら `detach-client -E` で接続し直す（ネストしない）。
+- The project root is `git rev-parse --show-toplevel`, or the directory itself outside Git. A worktree has its own root, so it gets its own session.
+- Names are `<directory>-<first 6 hex digits of the path's SHA-1>`, so identically named directories do not collide.
+- Reattaching matches on `@dev_root`, not on the name.
+- From inside tmux, dev uses `switch-client` on the dev server, or `detach-client -E` from any other server, so sessions never nest.
 
-## レイアウトの追加
+## Adding a layout
 
-`layouts/<name>.sh` に `# description:` と `layout_create <session> <root> <width> <height>` を書き、`dev --layout <name>` で使う。
-ペインの役割を増やす場合は `lib/pane.sh` に追加する。
+Write `layouts/<name>.sh` with a `# description:` line and a `layout_create <session> <root> <width> <height>` function, then run `dev --layout <name>`.
+New pane roles go in `lib/pane.sh`.

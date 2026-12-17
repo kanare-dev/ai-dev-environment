@@ -1,27 +1,27 @@
-# キーバインド
+# Keybindings
 
-prefix や移動キーは `~/.tmux.conf` をそのまま引き継ぎます。
+The prefix and movement keys come from your own `~/.tmux.conf`.
 
-## dev が追加するキー
+## Keys added by dev
 
-| キー | 動作 |
+| Key | Action |
 |---|---|
-| `prefix b` | ファイルツリーを隠す／戻す |
-| `prefix =` | ツリー 20% / lazygit・Shell 25% に戻す |
-| `prefix S` | dev セッションの一覧から切り替え |
+| `prefix b` | Hide or show the file tree |
+| `prefix =` | Reset widths to tree 20% / lazygit and shell 25% |
+| `prefix S` | Pick a dev session from a list |
 
-`prefix =` は tmux 既定の「貼り付けバッファ選択」を dev 内だけ置き換えます。
+`prefix =` replaces tmux's default "choose paste buffer" inside dev only.
 
-## よく使う標準キー
+## Useful standard keys
 
-| キー | 動作 |
+| Key | Action |
 |---|---|
-| `prefix d` | 離脱（セッションは残る） |
-| `prefix z` | ペインの最大化／解除 |
-| マウス | ペインの選択・サイズ変更・スクロール |
+| `prefix d` | Detach (the session stays alive) |
+| `prefix z` | Zoom or unzoom the pane |
+| Mouse | Select, resize and scroll panes |
 
-## Ghostty との衝突
+## Conflicts with Ghostty
 
-Ghostty の `keybind` に割り当てたキーは tmux 内のアプリに届きません。
-たとえば `ctrl+h/j/k/l` や `ctrl+x` を割り当てていると、Claude Code の改行（`Ctrl+J`）や行削除（`Ctrl+K`）などが使えません。
-`make doctor` が該当キーを表示します。外すかどうかは Ghostty 側の設定（dotfiles）で決めてください。
+Keys bound with Ghostty's `keybind` never reach applications inside tmux.
+If you bind `ctrl+h/j/k/l` or `ctrl+x`, for example, you lose Claude Code's newline (`Ctrl+J`), kill line (`Ctrl+K`) and more.
+`make doctor` lists the affected keys. Whether to remove them is up to your Ghostty config.

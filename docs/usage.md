@@ -1,10 +1,10 @@
-# 利用手順
+# Usage
 
-## はじめての使い方
+## Getting started
 
-`prefix` は tmux の先頭キーです。`Ctrl-b`（`~/.tmux.conf` で変えていればそのキー）を押して離してから、次のキーを押します。
+`prefix` is tmux's leader key. Press `Ctrl-b` (or whatever your `~/.tmux.conf` sets), release it, then press the next key.
 
-### 1. 起動する
+### 1. Start
 
 ```sh
 cd ~/Projects/my-project
@@ -13,82 +13,87 @@ dev
 
 ```
 ┌─ tree ──────┬─ claude ─────────────┬─ git ────────┐
-│ ファイル一覧 │ ここに指示を書く      │ 変更の確認    │
-│             │（最初はここが選択中） ├─ shell ──────┤
-│             │                      │ コマンド実行  │
+│ Files       │ Type requests here   │ Review diffs │
+│             │ (focused at start)   ├─ shell ──────┤
+│             │                      │ Run commands │
 └─────────────┴──────────────────────┴──────────────┘
 ```
 
-### 2. ペインを移動する
+### 2. Move between panes
 
-移動したいペインをクリックするか、`prefix` の後に `h` `j` `k` `l`（または矢印キー）を押します。
-キー入力は選択中のペインにだけ届きます。
+Click a pane, or press `prefix` then `h` `j` `k` `l` (or an arrow key).
+Keystrokes go only to the focused pane.
 
-### 3. 基本の流れ
+### 3. The basic loop
 
-1. **指示する:** 中央で Claude Code に依頼を書いて `Enter`。改行は `Shift+Enter`。
-2. **ファイルを見る:** ツリーで名前を数文字打って絞り込み、`Enter` で閲覧（`:q` と `Enter` で閉じる）。`Esc` で絞り込みを解除。
-3. **差分を確認する:** 右上の lazygit でファイルを選ぶと差分が出ます。
-4. **コミットする:** lazygit で `Space`（ステージ）→ `c`（コミット）→ `P`（push）。キー一覧は `?`。
-5. **動かして確かめる:** 右下のシェルでテストやサーバーを実行します。
+1. **Ask:** type a request to Claude Code in the middle pane and press `Enter`. `Shift+Enter` inserts a newline.
+2. **Read files:** in the tree, type a few letters to filter, then press `Enter` to view (`:q` then `Enter` closes). `Esc` clears the filter.
+3. **Review changes:** select a file in lazygit (top right) to see its diff.
+4. **Commit:** in lazygit, `Space` (stage), `c` (commit), `P` (push). Press `?` for all keys.
+5. **Verify:** run tests or servers in the shell (bottom right).
 
-### 4. 中断して、戻る
+### 4. Step away and come back
 
-| やりたいこと | 操作 |
+| Goal | Action |
 |---|---|
-| いったん離れる（中身は動き続ける） | `prefix` → `d` |
-| 戻る | 同じプロジェクトで `dev` |
-| 別のプロジェクトに切り替える | `prefix` → `S` で一覧から選ぶ |
-| 完全に終了する | `dev stop my-project` |
+| Detach (everything keeps running) | `prefix`, `d` |
+| Return | run `dev` in the same project |
+| Switch to another project | `prefix`, `S`, then pick from the list |
+| Shut down | `dev stop my-project` |
 
-### よくあること
+### Common situations
 
-- **画面が狭い:** `prefix` → `z` で今のペインを最大化（もう一度で戻る）。
-- **ツールを終了してシェルになった:** `"$DEV_HOME/lib/pane.sh" tree` で起動し直せます（`git`、`agent` も同様）。
-- **ペインの表示がおかしい:** そのツールを終了して、上の方法で起動し直します。
+- **Small screen:** `prefix`, `z` zooms the current pane (press again to restore).
+- **A tool exited and left a shell:** restart it with `"$DEV_HOME/lib/pane.sh" tree` (`git` and `agent` work the same way).
+- **A pane looks broken:** quit the tool and restart it as above.
 
-## コマンド
+## Commands
 
-| コマンド | 動作 |
+| Command | Description |
 |---|---|
-| `dev [DIR]` | 起動または再接続 |
-| `dev --layout NAME [DIR]` | レイアウト指定（新規作成時のみ） |
-| `dev --agent claude\|codex [DIR]` | エージェント指定（新規作成時のみ）。既定は `DEV_AGENT`、なければ claude |
-| `dev ls` | 一覧 |
-| `dev attach NAME` | 接続・切り替え。NAME はセッション名か、重複のないディレクトリ名 |
-| `dev stop [-y] NAME` | 終了。実行中のプロセスを表示して確認する |
+| `dev [DIR]` | Start or reattach |
+| `dev --layout NAME [DIR]` | Choose a layout (new sessions only) |
+| `dev --agent claude\|codex [DIR]` | Choose the agent (new sessions only). Defaults to `DEV_AGENT`, else claude |
+| `dev ls` | List sessions |
+| `dev attach NAME` | Attach or switch. NAME is a session name, or a directory name if unambiguous |
+| `dev stop [-y] NAME` | Stop a session. Shows running processes and asks first |
 | `dev layout list` / `dev doctor` / `dev version` | |
 
-別の tmux の中で `dev` を実行すると、そのクライアントは dev サーバーに切り替わります。元のセッションは残るので、離脱後に `tmux attach` で戻れます。
+Running `dev` inside another tmux moves that client to the dev server. The original session stays alive; return to it with `tmux attach` after detaching.
 
-## エージェント
+## Agents
 
-1つのプロジェクトは1セッションです。起動後に切り替えるには、今のエージェントを終了してシェルで `codex` や `claude` を実行するか、`dev stop` してから `dev --agent` で作り直します。
-Codex は別途インストールしてログインしておきます。
+There is one session per project. To switch agents after starting, quit the current one and run `codex` or `claude` in that shell, or `dev stop` the session and start it again with `dev --agent`.
+Codex must be installed and logged in separately.
 
-## ファイルツリー
+## File tree
 
-- 文字を打つと絞り込み。`Enter` はディレクトリへ移動、テキストファイルはポップアップで閲覧（`:q` で閉じる）。
-- `Ctrl-e` で編集用に開く。外部でのファイル変更は自動で反映（👁 表示）。
-- broot は IDE のようなディレクトリの開閉はできません。開閉したい場合は neo-tree を使えます（Neovim に neo-tree プラグインが必要）:
+- Type to filter. `Enter` moves into a directory, or opens a text file in a popup (`:q` closes it).
+- `Ctrl-e` opens a file for editing. Changes made outside the tree appear automatically (shown by 👁).
+- The mouse only selects the pane; operate the tree with the keyboard.
+- broot cannot expand and collapse directories the way an IDE does. If you want that, use neo-tree (requires the neo-tree plugin in Neovim):
 
 ```sh
 DEV_TREE=neotree dev
 ```
 
-指定はセッション作成時に効きます。
+This takes effect when the session is created.
 
-## 画面が狭いとき
+## Stopping sessions
 
-`prefix z` でペインを最大化、`prefix b` でツリーを隠す／戻す、`prefix =` で左右の幅を戻す。
+```sh
+dev ls                       # find the name
+dev stop <name>              # asks first (-y skips the question)
+tmux -L dev kill-server      # stop every dev session (your regular tmux is unaffected)
+```
 
-## 設定の変更を反映する
+Stopping a session ends the processes in it. Project files are not touched, and a Claude Code conversation can be resumed with `claude --continue`.
 
-tmux の設定は `tmux -L dev source-file config/tmux/dev.conf`。
-ペイン内のツール設定は、そのツールを起動し直せば反映されます。
+## Applying config changes
 
-## 困ったとき
+For tmux settings, run `tmux -L dev source-file config/tmux/dev.conf`.
+Settings for a tool in a pane apply when you restart that tool.
 
-- `make doctor` で依存と競合を確認する。
-- ツールを終了したペインはシェルになります。`claude --continue` などで起動し直せます。
-- 全 dev セッションを捨てる: `tmux -L dev kill-server`（通常の tmux には影響しません）。
+## Troubleshooting
+
+Run `make doctor` to check dependencies and conflicts.

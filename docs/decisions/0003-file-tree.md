@@ -1,20 +1,21 @@
-# ADR 0003: ファイルツリーは broot を既定にする
+# ADR 0003: broot is the default file tree
 
-状態: 採用（2026-12-17）。使ってみて見直す。
+Status: accepted (2026-12-17), to be revisited after real use.
 
-broot 1.62.0 と neo-tree は狭いペインで表示を確認した。yazi は機能からの判断。
+broot 1.62.0 and neo-tree were checked for rendering in a narrow pane. yazi was judged from its features.
 
-| 観点 | broot | neo-tree | yazi |
+| Criterion | broot | neo-tree | yazi |
 |---|---|---|---|
-| 常設ツリー | 可（画面に収まるよう省略表示） | 可 | ツリーではなく列表示 |
-| 開閉 | 不可（移動と絞り込み） | 可 | - |
-| Git 状態 | 可（`-g`） | 可 | プラグイン |
-| 外部変更の追従 | `:toggle_watch`（確認済み） | libuv watcher（設定上の機能。未確認） | 可 |
-| 追加設定 | 不要 | Neovim プラグインが必要 | - |
+| Persistent tree | Yes (trimmed to fit) | Yes | Columns, not a tree |
+| Expand and collapse | No (navigate and filter) | Yes | - |
+| Git status | Yes (`-g`) | Yes | Plugin |
+| Follows external changes | `:toggle_watch` (verified) | libuv watcher (configured, not verified) | Yes |
+| Extra setup | None | Neovim plugin | - |
 
-開閉操作を重視するなら neo-tree が適している。既定は単体で動く broot とし、`DEV_TREE=neotree` で切り替えられる。
+neo-tree is the better fit if expanding and collapsing matters. The default is broot because it works on its own; set `DEV_TREE=neotree` to switch.
 
-## broot の注意点
+## broot notes
 
-- tmux 内ではキーボード拡張の問い合わせが失敗して起動しないことがあるため `enable_kitty_keyboard: false`。
-- シェル関数の導入確認を避けるため、専用の `BROOT_CONFIG_DIR` に `launcher/refused` を置く。
+- Inside tmux the keyboard enhancement query can fail and stop broot from starting, hence `enable_kitty_keyboard: false`.
+- `capture_mouse: false` leaves the mouse to tmux.
+- To avoid the shell function install prompt, broot gets a private `BROOT_CONFIG_DIR` containing `launcher/refused`.

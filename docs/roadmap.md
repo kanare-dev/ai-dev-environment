@@ -1,25 +1,26 @@
-# ロードマップ
+# Roadmap
 
-## Phase 1（完了）
+## Phase 1 (done)
 
-dev CLI、default レイアウト、install / uninstall / doctor、テスト、ドキュメント。
+The dev CLI, the default layout, install / uninstall / doctor, tests and documentation.
 
 ## Phase 2
 
-- レイアウト追加（frontend / infrastructure / multi-agent）と稼働中の切り替え
-- プロジェクトごとの設定
-- fzf でのプロジェクト選択
-- ツリーの neo-tree 版を単体で動く設定にする
-- shfmt での整形チェックを CI に追加
+- More layouts (frontend / infrastructure / multi-agent) and switching while running
+- Per-project settings
+- Project picker with fzf
+- A self-contained configuration for the neo-tree option
+- shfmt formatting check in CI
+- English CLI messages and code comments
 
-## Phase 3: 複数エージェント（方針のみ）
+## Phase 3: multiple agents (policy only)
 
-- worktree の作成と後片付けは Claude Code の `claude --worktree <name>`（`.claude/worktrees/<name>/`）に任せ、独自実装しない。
-- dev は「作業ツリー1つ = セッション1つ」を保つ。`dev <repo>/.claude/worktrees/<name>` で、その worktree 用の環境が開く。
-- サブエージェントの worktree 分離、バックグラウンドセッション、agent teams などのネイティブ機能を先に使う。
-- `claude --worktree --tmux` は Claude 側が tmux セッションを作るため、dev との併用方法は未検証。
-- `.env` など Git 管理外のファイルは `.worktreeinclude` で複製する。worktree 削除時に失われる点に注意。
-- 開発サーバーのポートは worktree ごとに環境変数（`PORT` など）で分ける。DB やクラウドの共有リソースは自動で分離されない。
-- 差分は各セッションの lazygit で確認し、マージは人が行う。
+- Leave worktree creation and cleanup to Claude Code's `claude --worktree <name>` (`.claude/worktrees/<name>/`) instead of reimplementing it.
+- Keep "one working tree = one session". `dev <repo>/.claude/worktrees/<name>` opens an environment for that worktree.
+- Prefer native features first: subagent worktree isolation, background sessions, agent teams.
+- `claude --worktree --tmux` creates its own tmux session; using it together with dev is untested.
+- Copy untracked files such as `.env` with `.worktreeinclude`. Note that they are lost when the worktree is removed.
+- Separate dev server ports per worktree with environment variables such as `PORT`. Shared resources such as databases and cloud services are not isolated automatically.
+- Review each session's changes in lazygit; merging is done by a person.
 
-参照: https://code.claude.com/docs/en/worktrees
+Reference: https://code.claude.com/docs/en/worktrees
