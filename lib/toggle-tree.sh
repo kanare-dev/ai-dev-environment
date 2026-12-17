@@ -13,6 +13,6 @@ else
   tree=$(tmux show-option -wqv -t "$window" @dev_hidden_tree)
   [ -n "$tree" ] || exit 0
   first=$(tmux list-panes -t "$window" -F '#{pane_id}' | head -n 1)
-  tmux join-pane -d -h -b -f -l 20% -s "$tree" -t "$first"
+  tmux join-pane -d -h -b -f -l 15% -s "$tree" -t "$first"
   tmux set-option -wu -t "$window" @dev_hidden_tree
 fi

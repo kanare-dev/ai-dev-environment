@@ -72,10 +72,10 @@ check "全ペインがプロジェクトルート" eq "$(t list-panes -s -t "=$s
 check "役割が揃っている" eq "$(t list-panes -s -t "=$s1" -F '#{@dev_role}' | tr '\n' ' ')" "tree agent git shell "
 check "エージェントのペインにフォーカス" eq "$(t display-message -p -t "=$s1:" '#{@dev_role}')" agent
 widths=$(t list-panes -t "=$s1:" -F '#{@dev_role} #{pane_width}')
-check "幅の比率 約20/55/25" awk -v W=200 '
-  $1=="tree"   { if ($2<W*0.18 || $2>W*0.22) bad=1 }
+check "幅の比率 約15/55/30" awk -v W=200 '
+  $1=="tree"   { if ($2<W*0.13 || $2>W*0.17) bad=1 }
   $1=="agent"  { if ($2<W*0.52 || $2>W*0.58) bad=1 }
-  $1=="git"    { if ($2<W*0.22 || $2>W*0.28) bad=1 }
+  $1=="git"    { if ($2<W*0.27 || $2>W*0.33) bad=1 }
   END { exit bad }' <<<"$widths"
 
 check "DEV_TREE はセッションごとに渡る" eq "$(t show-environment -t "=$s1" DEV_TREE)" DEV_TREE=broot

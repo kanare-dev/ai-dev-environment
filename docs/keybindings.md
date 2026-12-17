@@ -7,7 +7,7 @@ The prefix and movement keys come from your own `~/.tmux.conf`.
 | Key | Action |
 |---|---|
 | `prefix b` | Hide or show the file tree |
-| `prefix =` | Reset widths to tree 20% / lazygit and shell 25% |
+| `prefix =` | Reset widths to tree 15% / lazygit and shell 30% |
 | `prefix S` | Pick a dev session from a list |
 
 `prefix =` replaces tmux's default "choose paste buffer" inside dev only.

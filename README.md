@@ -10,7 +10,7 @@ A single `dev` command starts, or reattaches to, an isolated tmux session for ea
 │  File Tree  │     Claude Code      ├──────────────┤
 │  (broot)    │                      │    Shell     │
 └─────────────┴──────────────────────┴──────────────┘
-     20%               55%                 25%
+     15%               55%                 30%
 ```
 
 ## Features
