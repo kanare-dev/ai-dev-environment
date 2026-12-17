@@ -1,0 +1,13 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install tmux shellcheck
+      - run: make lint
+      - run: make test
+      - run: DEV_TEST_BASH=/bin/bash ./tests/run.sh
