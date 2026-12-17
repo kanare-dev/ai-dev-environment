@@ -1,0 +1,4 @@
+# dev から起動する lazygit の追加設定（delta がある場合のみ読み込む）
+git:
+  diffRenderers:
+    - command: delta --{{colorScheme}} --paging=never

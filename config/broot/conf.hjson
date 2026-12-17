@@ -1,0 +1,23 @@
+# dev のファイルツリー用 broot 設定（ユーザーの ~/.config/broot は使わない）
+# tmux 内では対応状況の問い合わせに応答が無く、broot が起動に失敗するため無効にする
+enable_kitty_keyboard: false
+special_paths: {
+  "**/.git": { list: "never", sum: "never" }
+  "**/node_modules": { list: "never", sum: "never" }
+}
+verbs: [
+  # ファイルは tmux のポップアップで閲覧する（狭いペインを占有しない。:q で閉じる）
+  {
+    key: "enter"
+    apply_to: "text_file"
+    external: "tmux display-popup -E -w 90% -h 90% nvim -R -- {file}"
+    leave_broot: false
+  }
+  {
+    invocation: "edit"
+    key: "ctrl-e"
+    apply_to: "text_file"
+    external: "tmux display-popup -E -w 90% -h 90% nvim -- {file}"
+    leave_broot: false
+  }
+]

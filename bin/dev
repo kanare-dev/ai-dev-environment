@@ -1,0 +1,176 @@
+#!/usr/bin/env bash
+# dev: プロジェクトごとの AI 開発環境（tmux セッション）を管理する
+set -euo pipefail
+
+# symlink を辿ってリポジトリの場所を特定する（絶対パスは埋め込まない）
+source_path="${BASH_SOURCE[0]}"
+while [ -L "$source_path" ]; do
+  link_dir=$(cd -P -- "$(dirname -- "$source_path")" && pwd)
+  source_path=$(readlink "$source_path")
+  case $source_path in
+    /*) ;;
+    *) source_path="$link_dir/$source_path" ;;
+  esac
+done
+DEV_HOME=$(cd -P -- "$(dirname -- "$source_path")/.." && pwd)
+export DEV_HOME
+
+# shellcheck source=lib/common.sh
+. "$DEV_HOME/lib/common.sh"
+# shellcheck source=lib/layout.sh
+. "$DEV_HOME/lib/layout.sh"
+export DEV_TMUX_SOCKET="$DEV_SOCKET"
+
+DEV_VERSION=0.1.0
+
+usage() {
+  cat <<'USAGE'
+使い方:
+  dev [DIR]                  DIR（省略時はカレント）の開発環境を起動・再接続
+  dev --layout NAME [DIR]    レイアウトを指定して起動（新規作成時のみ有効）
+  dev ls                     dev セッションの一覧
+  dev attach NAME            セッションに接続（切り替え）
+  dev stop [-y] NAME         セッションを終了
+  dev layout list            レイアウトの一覧
+  dev doctor                 環境の診断
+  dev version
+  dev help
+
+NAME はセッション名、または重複がなければディレクトリ名。
+ls などコマンドと同じ名前のディレクトリは dev ./ls のように指定する。
+USAGE
+}
+
+require_tmux() {
+  have tmux || die "tmux がありません。make doctor で確認してください。"
+}
+
+# 接続する端末の大きさ（比率どおりに分割するため）
+terminal_size() {
+  local size=""
+  if [ -n "${TMUX:-}" ]; then
+    size=$(tmux display-message -p '#{client_height} #{client_width}' 2>/dev/null || true)
+  elif [ -t 0 ]; then
+    size=$(stty size 2>/dev/null || true)
+  fi
+  case $size in
+    [1-9]*' '[1-9]*) printf '%s\n' "$size" ;;
+    *) printf '50 200\n' ;;
+  esac
+}
+
+cmd_open() {
+  local layout="$1" target="$2" root name size rows cols layout_file
+  require_tmux
+  root=$(project_root "$target")
+  name=$(session_for_root "$root")
+  if [ -n "$name" ]; then
+    goto_session "$name"
+    return
+  fi
+
+  case $layout in
+    */* | .*) die "不正なレイアウト名です: $layout" ;;
+  esac
+  layout_file="$DEV_HOME/layouts/$layout.sh"
+  [ -f "$layout_file" ] || die "レイアウトがありません: $layout（dev layout list）"
+  # shellcheck source=layouts/default.sh
+  . "$layout_file"
+
+  name=$(session_name "$root")
+  size=$(terminal_size)
+  rows=${size% *}
+  cols=${size#* }
+  if ! layout_create "$name" "$root" "$cols" "$((rows - 1))"; then
+    dtmux kill-session -t "=$name" 2>/dev/null || true
+    die "レイアウトの作成に失敗しました（画面が小さすぎないか確認してください）"
+  fi
+  dtmux set-option -t "=$name:" @dev_root "$root"
+  dtmux set-option -t "=$name:" @dev_project "${root##*/}"
+  goto_session "$name"
+}
+
+cmd_ls() {
+  require_tmux
+  local out
+  out=$(dtmux list-sessions -F "#{session_name}	#{?session_attached,attached,-}	#{@dev_root}" 2>/dev/null || true)
+  if [ -z "$out" ]; then
+    echo "dev セッションはありません。"
+    return
+  fi
+  printf '%s\n' "$out" | awk -F'\t' '{printf "%-32s %-9s %s\n", $1, $2, $3}'
+}
+
+cmd_attach() {
+  [ $# -eq 1 ] || die "usage: dev attach NAME"
+  require_tmux
+  local name
+  name=$(resolve_session "$1")
+  goto_session "$name"
+}
+
+cmd_stop() {
+  local yes="" query="" name answer
+  while [ $# -gt 0 ]; do
+    case $1 in
+      -y | --yes) yes=1 ;;
+      -*) die "不明なオプションです: $1" ;;
+      *) [ -z "$query" ] || die "usage: dev stop [-y] NAME"; query=$1 ;;
+    esac
+    shift
+  done
+  [ -n "$query" ] || die "usage: dev stop [-y] NAME"
+  require_tmux
+  name=$(resolve_session "$query")
+
+  if [ -z "$yes" ]; then
+    echo "セッション $name を終了すると、次のペインのプロセスも終了します:"
+    dtmux list-panes -s -t "=$name" -F '  #{@dev_role}: #{pane_current_command}'
+    [ -t 0 ] || die "確認できないため中止しました。終了するには -y を付けてください。"
+    printf '終了しますか? [y/N] '
+    read -r answer
+    case $answer in
+      y | Y | yes) ;;
+      *) die "中止しました。" ;;
+    esac
+  fi
+  dtmux kill-session -t "=$name"
+  echo "終了しました: $name"
+}
+
+cmd_layout() {
+  [ "${1:-list}" = list ] || die "usage: dev layout list"
+  local file
+  for file in "$DEV_HOME"/layouts/*.sh; do
+    printf '%-16s %s\n' "$(basename "$file" .sh)" "$(sed -n 's/^# description: //p' "$file")"
+  done
+}
+
+main() {
+  local layout=default
+  if [ "${1:-}" = --layout ]; then
+    [ $# -ge 2 ] || die "--layout にはレイアウト名が必要です"
+    layout=$2
+    shift 2
+    [ $# -le 1 ] || die "引数が多すぎます（dev help）"
+    cmd_open "$layout" "${1:-.}"
+    return
+  fi
+
+  case ${1:-} in
+    ls) cmd_ls ;;
+    attach) shift; cmd_attach "$@" ;;
+    stop) shift; cmd_stop "$@" ;;
+    layout) shift; cmd_layout "$@" ;;
+    doctor) "$DEV_HOME/scripts/doctor.sh" ;;
+    version | --version) echo "dev $DEV_VERSION" ;;
+    help | -h | --help) usage ;;
+    -*) die "不明なオプションです: $1（dev help）" ;;
+    *)
+      [ $# -le 1 ] || die "引数が多すぎます（dev help）"
+      cmd_open "$layout" "${1:-.}"
+      ;;
+  esac
+}
+
+main "$@"
