@@ -62,7 +62,8 @@ dev stop other       # 確認してから終了
 ```
 
 離脱は `prefix d`（prefix は自分の tmux 設定に従う。既定は `Ctrl-b`）。
-詳しくは [docs/usage.md](docs/usage.md) と [docs/keybindings.md](docs/keybindings.md)。
+初めて使うときは [はじめての使い方](docs/usage.md#はじめての使い方) を読んでください。
+コマンドとキーの一覧は [docs/usage.md](docs/usage.md) と [docs/keybindings.md](docs/keybindings.md)。
 
 ## 開発
 
