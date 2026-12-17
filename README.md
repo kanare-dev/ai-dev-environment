@@ -4,6 +4,8 @@ A terminal-first development environment for macOS (Apple Silicon), built around
 Codex CLI can be used in place of Claude Code.
 A single `dev` command starts, or reattaches to, an isolated tmux session for each project.
 
+![dev running in Ghostty: file tree, Claude Code, lazygit and a shell](docs/images/screenshot.png)
+
 ```
 ┌─────────────┬──────────────────────┬──────────────┐
 │             │                      │   lazygit    │
